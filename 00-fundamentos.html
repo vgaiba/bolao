@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>00 · Fundamentos — Spec App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .swatch {
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .swatch-preview {
+    width: 100%;
+    height: 44px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .swatch-name { font-weight: 500; margin-bottom: 2px; }
+  .swatch-hex { font-family: 'JetBrains Mono', monospace; color: var(--doc-text-muted); font-size: 11px; }
+
+  .flag-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 16px;
+  }
+  .flag-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .flag-demo .flag {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+  }
+  .flag-demo span.label { color: #fff; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <a href="index.html" class="back-link">
+    <i class="ti ti-arrow-left"></i> Voltar ao índice
+  </a>
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Feature 00 · Fundamentos</p>
+    <h1 class="doc-title">Sistema de design e componentes compartilhados</h1>
+    <p class="doc-lead">Tokens de cor, tipografia, geometria, bandeiras, mapeamento de códigos de país e sistema de pontuação. Tudo aqui é compartilhado entre todas as outras features.</p>
+  </header>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Tipografia</h2>
+    <p class="section-lead">Stack recomendada: <code>Inter</code> ou <code>SF Pro</code> (iOS) / <code>Roboto</code> (Android). Sempre <code>font-variant-numeric: tabular-nums</code> em placares, contadores e pontuação.</p>
+
+    <table>
+      <thead><tr><th>Uso</th><th>Tamanho</th><th>Peso</th><th>Cor</th></tr></thead>
+      <tbody>
+        <tr><td>Nome do time</td><td>15px</td><td>500</td><td><code>--text-primary</code></td></tr>
+        <tr><td>Placar grande</td><td>28px</td><td>500</td><td><code>--text-primary</code></td></tr>
+        <tr><td>Input de palpite</td><td>24px</td><td>500</td><td><code>--text-primary</code></td></tr>
+        <tr><td>Metadata</td><td>11–12px</td><td>400</td><td><code>--text-secondary</code></td></tr>
+        <tr><td>Footer labels</td><td>12px</td><td>400</td><td><code>--text-secondary</code></td></tr>
+        <tr><td>Footer values</td><td>13px</td><td>500</td><td><code>--text-primary</code></td></tr>
+        <tr><td>Pills de resultado</td><td>9px</td><td>500</td><td>cor da família</td></tr>
+        <tr><td>Headers de tabela</td><td>10px</td><td>400</td><td><code>--text-tertiary</code>, uppercase, letter-spacing 0.5px</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Cores — superfícies</h2>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #4A4A4A;"></div>
+        <div class="swatch-name">Card header</div>
+        <div class="swatch-hex">#4A4A4A · --card-bg</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #3D3D3D;"></div>
+        <div class="swatch-name">Card footer</div>
+        <div class="swatch-hex">#3D3D3D · --card-bg-footer</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #5A5A5A;"></div>
+        <div class="swatch-name">Divisor / borda</div>
+        <div class="swatch-hex">#5A5A5A · --card-border</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #2C3E50;"></div>
+        <div class="swatch-name">Linha do usuário</div>
+        <div class="swatch-hex">#2C3E50 · --user-row-bg</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #1F1F1F;"></div>
+        <div class="swatch-name">App background</div>
+        <div class="swatch-hex">#1F1F1F · --app-bg</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-preview" style="background: #2A2A2A;"></div>
+        <div class="swatch-name">Card inner</div>
+        <div class="swatch-hex">#2A2A2A · --card-inner</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Cores — texto</h2>
+    <table>
+      <thead><tr><th>Token</th><th>Hex</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><code>--text-primary</code></td><td>#FFFFFF</td><td>Nomes, placar, valores principais</td></tr>
+        <tr><td><code>--text-secondary</code></td><td>#B8B8B8</td><td>Labels, metadata, descrições</td></tr>
+        <tr><td><code>--text-tertiary</code></td><td>#888888</td><td>Header de tabela, posições não-pódio</td></tr>
+        <tr><td><code>--text-muted</code></td><td>#666666</td><td>Separadores textuais, placeholders, "×"</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="section-number">04</p>
+    <h2>Cores — semânticas</h2>
+    <p class="section-lead">Categorias de pontuação e estados do sistema seguem essas famílias. Sempre usar fundo + texto da mesma família pra contraste correto.</p>
+    <table>
+      <thead><tr><th>Categoria</th><th>Fundo</th><th>Texto</th><th>Barra/Borda</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>Cravou</td><td>#1B5E20</td><td>#A5D6A7</td><td>#66BB6A</td><td>Placar exato</td></tr>
+        <tr><td>Vencedor / Empate</td><td>#0D47A1</td><td>#90CAF9</td><td>#42A5F5</td><td>Resultado correto, placar errado</td></tr>
+        <tr><td>Saldo</td><td>#4E342E</td><td>#FFCC80</td><td>#FFA726</td><td>Acertou saldo, perdeu vencedor</td></tr>
+        <tr><td>Zerou</td><td>#3E2723</td><td>#EF9A9A</td><td>#EF5350</td><td>Errou tudo</td></tr>
+        <tr><td>Aviso urgente</td><td>#5A1F1F</td><td>#EF9A9A</td><td>#C62828</td><td>Countdown crítico, sem palpite</td></tr>
+        <tr><td>Confirmação</td><td>—</td><td>#66BB6A</td><td>—</td><td>"Palpite salvo", borda input preenchido</td></tr>
+        <tr><td>Atenção</td><td>—</td><td>#FFC107</td><td>—</td><td>Countdown normal, posição medalha, CTA primário</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="section-number">05</p>
+    <h2>Geometria</h2>
+    <ul>
+      <li><strong>Border-radius do card:</strong> 12px (<code>--radius-lg</code>)</li>
+      <li><strong>Border-radius da bandeira:</strong> 6px (4px na versão mini 22×22)</li>
+      <li><strong>Border-radius do input de palpite:</strong> 8px</li>
+      <li><strong>Border-radius das pills:</strong> 6–12px conforme tamanho</li>
+      <li><strong>Espessura de borda padrão:</strong> 0.5px (linhas internas)</li>
+      <li><strong>Espessura de borda lateral colorida:</strong> 3px (indicador de status no calendário)</li>
+      <li><strong>Padding card body:</strong> 22px vertical · 20px horizontal</li>
+      <li><strong>Padding footer:</strong> 11px vertical · 20px horizontal</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">06</p>
+    <h2>Bandeiras</h2>
+    <p class="section-lead">Sempre usar bandeiras reais — nunca aproximar com gradientes ou blocos de cor. Bandeira do Brasil tem losango e círculo, da França são três faixas verticais, etc. Tratamento visual: quadrado com border-radius e overflow hidden.</p>
+
+    <div class="mockup-stage">
+      <div class="mockup-label">
+        <span class="mockup-label-tag">Demo</span>
+        <span class="mockup-label-title">Bandeiras renderizadas via flag-icons</span>
+      </div>
+      <div class="flag-demo-grid">
+        <div class="flag-demo"><div class="flag"><span class="fi fi-br"></span></div><span class="label">Brasil</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-fr"></span></div><span class="label">França</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-mx"></span></div><span class="label">México</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-gh"></span></div><span class="label">Gana</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-nl"></span></div><span class="label">Holanda</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-sn"></span></div><span class="label">Senegal</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-ec"></span></div><span class="label">Equador</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-qa"></span></div><span class="label">Catar</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-ar"></span></div><span class="label">Argentina</span></div>
+        <div class="flag-demo"><div class="flag"><span class="fi fi-de"></span></div><span class="label">Alemanha</span></div>
+      </div>
+    </div>
+
+    <h3>Bibliotecas recomendadas</h3>
+    <table>
+      <thead><tr><th>Stack</th><th>Pacote</th><th>Notas</th></tr></thead>
+      <tbody>
+        <tr><td>Web</td><td><code>flag-icons</code> (lipis)</td><td>SVG + CSS, MIT, suporta variantes regionais</td></tr>
+        <tr><td>React Native</td><td><code>react-native-country-flag</code></td><td>Emoji-based, leve; ou <code>react-native-svg-flagkit</code> pra SVG real</td></tr>
+        <tr><td>Flutter</td><td><code>country_icons</code></td><td>SVG-based, fácil de tematizar</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Wrapper visual padrão</h3>
+    <pre><code>.flag {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgba(255,255,255,0.15);
+}
+.flag span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background-size: cover;
+  background-position: center;
+}</code></pre>
+
+    <h3>Mapeamento times → códigos ISO</h3>
+    <p>FIFA usa 3 letras, ISO 3166-1 alpha-2 usa 2. Manter tradução no backend.</p>
+    <pre><code>{
+  "BRA": { "nome": "Brasil",   "iso": "br" },
+  "FRA": { "nome": "França",   "iso": "fr" },
+  "MEX": { "nome": "México",   "iso": "mx" },
+  "GHA": { "nome": "Gana",     "iso": "gh" },
+  "NED": { "nome": "Holanda",  "iso": "nl" },
+  "SEN": { "nome": "Senegal",  "iso": "sn" },
+  "ECU": { "nome": "Equador",  "iso": "ec" },
+  "QAT": { "nome": "Catar",    "iso": "qa" },
+  "ENG": { "nome": "Inglaterra","iso": "gb-eng" },
+  "SCO": { "nome": "Escócia",  "iso": "gb-sct" },
+  "WAL": { "nome": "País de Gales", "iso": "gb-wls" }
+}</code></pre>
+
+    <div class="callout">
+      <p class="callout-title">Fallback</p>
+      <p>Se um time não tem bandeira mapeada, exibir placeholder cinza <code>#5A5A5A</code> com iniciais brancas centralizadas (ex: "BR") em vez de quebrar o layout.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">07</p>
+    <h2>Sistema de pontuação</h2>
+    <p class="section-lead">Sistema padrão usado no app. Pode ser substituído mantendo a mesma identidade visual de pills e barras.</p>
+
+    <table>
+      <thead><tr><th>Categoria</th><th>Critério</th><th>Pontos</th><th>Cor</th></tr></thead>
+      <tbody>
+        <tr><td>Cravou</td><td>Acertou placar exato</td><td>+10</td><td>Verde</td></tr>
+        <tr><td>Vencedor</td><td>Acertou quem ganhou (placar errado)</td><td>+5</td><td>Azul</td></tr>
+        <tr><td>Empate</td><td>Acertou empate (placar errado)</td><td>+5</td><td>Azul</td></tr>
+        <tr><td>Saldo</td><td>Acertou saldo de gols mas não o vencedor</td><td>+3</td><td>Âmbar</td></tr>
+        <tr><td>Zerou</td><td>Errou tudo</td><td>0</td><td>Vermelho (barra vazia)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Lógica de avaliação</h3>
+    <pre><code>function avaliarPalpite(palpite, resultado) {
+  const { p1, p2 } = palpite;
+  const { r1, r2 } = resultado;
+
+  if (p1 === r1 && p2 === r2) {
+    return { categoria: 'cravou', pontos: 10 };
+  }
+
+  const resultadoReal = Math.sign(r1 - r2);
+  const resultadoPalpite = Math.sign(p1 - p2);
+  if (resultadoReal === resultadoPalpite) {
+    return resultadoReal === 0
+      ? { categoria: 'empate', pontos: 5 }
+      : { categoria: 'vencedor', pontos: 5 };
+  }
+
+  if ((p1 - p2) === (r1 - r2)) {
+    return { categoria: 'saldo', pontos: 3 };
+  }
+
+  return { categoria: 'zerou', pontos: 0 };
+}</code></pre>
+  </section>
+
+  <section>
+    <p class="section-number">08</p>
+    <h2>Componentes atômicos compartilhados</h2>
+    <p class="section-lead">Componentes que aparecem em mais de uma feature. Implementar uma vez, reutilizar em todo lugar.</p>
+
+    <h3>&lt;Flag /&gt;</h3>
+    <p>Props: <code>iso</code> (código país lowercase), <code>size</code> ('lg' 40px, 'md' 32px, 'sm' 22px). Renderiza span com classe <code>fi fi-{iso}</code> dentro do wrapper padrão.</p>
+
+    <h3>&lt;ResultPill /&gt;</h3>
+    <p>Props: <code>tipo</code> ('cravou' | 'vencedor' | 'saldo' | 'zerou'). Renderiza pill com cores da família correta. Texto sempre uppercase.</p>
+
+    <h3>&lt;CountdownPill /&gt;</h3>
+    <p>Props: <code>deadline</code> (timestamp). Tick interno a cada 1s. Muda cor/animação conforme thresholds: âmbar (default), vermelho pulse 1.8s (&lt;15min), vermelho pulse 0.9s (&lt;1min). Formato adaptativo: "2h 14min" → "47min" → "4min 32s" → "32s".</p>
+
+    <h3>&lt;TeamBlock /&gt;</h3>
+    <p>Props: <code>time</code> (objeto com nome+iso), <code>align</code> ('left' | 'right'), <code>flagSize</code>. Renderiza nome + flag na ordem correta conforme alinhamento (espelhado pra direita).</p>
+
+    <h3>&lt;ScoreDisplay /&gt;</h3>
+    <p>Props: <code>casa</code>, <code>fora</code>, <code>size</code> ('lg' 28px, 'md' 22px, 'sm' 14px). Renderiza placar com "×" cinza entre números. Tabular-nums obrigatório.</p>
+  </section>
+
+  <section>
+    <p class="section-number">09</p>
+    <h2>Bibliotecas e dependências</h2>
+    <pre><code># Web
+flag-icons        @ 7.2.3  # bandeiras SVG
+@tabler/icons-webfont @ 3.5.0  # ícones outline
+inter             via Google Fonts
+
+# React Native (alternativa mobile)
+react-native-country-flag
+@tabler/icons-react
+react-native-reanimated  # animações</code></pre>
+
+    <p>CDN base usada no protótipo:</p>
+    <pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css"&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css"&gt;</code></pre>
+  </section>
+
+</div>
+
+</body>
+</html>

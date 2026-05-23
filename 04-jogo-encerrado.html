@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 · Card de jogo · Encerrado — Spec App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .game-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 8px;
+  }
+  .game-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .game-meta-left .bullet { color: var(--text-muted); font-size: 11px; }
+  .game-meta-left .context { color: var(--text-tertiary); font-size: 11px; }
+
+  .game-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .game-card-body {
+    padding: 22px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .team-block { display: flex; align-items: center; gap: 12px; }
+  .team-block.right { justify-content: flex-end; }
+  .team-name { color: var(--text-primary); font-size: 15px; font-weight: 500; }
+
+  .center-score { text-align: center; }
+  .center-score .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .center-score .num {
+    color: var(--text-primary);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .center-score .x { color: var(--text-tertiary); font-size: 14px; }
+  .center-score .status {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  .game-card-footer {
+    background: var(--card-bg-footer);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 0.5px solid var(--card-border);
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .footer-left .value { color: var(--text-primary); font-size: 13px; font-weight: 500; }
+
+  /* ===== ranking expandido ===== */
+  .ranking-header {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 0.5px solid var(--card-border);
+  }
+  .ranking-header .flag { width: 32px; height: 32px; border-radius: 5px; }
+  .ranking-header .team-name { font-size: 14px; }
+  .ranking-header .center-score .num { font-size: 22px; }
+  .ranking-header .center-score .status { font-size: 10px; margin-top: 4px; }
+
+  .chips-row {
+    padding: 10px 16px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    overflow-x: auto;
+    border-bottom: 0.5px solid var(--card-border);
+  }
+  .chip {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 0.5px solid #6A6A6A;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: #fff;
+    color: #2C2C2C;
+    border-color: #fff;
+    font-weight: 500;
+  }
+
+  .ranking-table-header {
+    padding: 8px 20px;
+    display: grid;
+    grid-template-columns: 24px 1fr 50px 90px 70px;
+    gap: 10px;
+    align-items: center;
+    background: var(--card-bg-footer);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .ranking-row {
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: 24px 1fr 50px 90px 70px;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 0.5px solid var(--card-divider);
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+  .ranking-row .pos { font-weight: 500; }
+  .ranking-row .pos.medal { color: var(--accent-amber); }
+  .ranking-row .pos.dim { color: var(--text-secondary); }
+  .ranking-row .pick { font-weight: 500; text-align: center; }
+  .ranking-row .pts { text-align: right; font-weight: 500; }
+  .ranking-row .pts-cell .progress-bar { margin-top: 4px; }
+  .ranking-row.user {
+    background: var(--user-row-bg);
+    border-left: 3px solid var(--accent-amber);
+    padding-left: 17px;
+  }
+  .ranking-row.user .progress-bar { background: var(--user-row-inner); }
+  .ranking-row.zerou { opacity: 0.7; }
+  .ranking-row.zerou .name, .ranking-row.zerou .pick, .ranking-row.zerou .pts { color: var(--text-secondary); }
+  .ranking-row.zerou .pos { color: var(--text-tertiary); }
+
+  .ranking-footer {
+    padding: 10px 20px;
+    background: var(--card-bg-footer);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 0.5px solid var(--card-border);
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+  .ranking-footer button {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .ranking-footer .right { display: flex; align-items: center; gap: 12px; }
+  .ranking-footer i { color: var(--text-secondary); font-size: 16px; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--card-inner);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar > div { height: 100%; border-radius: 2px; }
+  .progress-bar > div.green { background: var(--accent-green); }
+  .progress-bar > div.blue { background: var(--accent-blue); }
+  .progress-bar > div.amber { background: #FFA726; }
+  .progress-bar > div.red { background: var(--accent-red); }
+
+  .states-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <a href="index.html" class="back-link">
+    <i class="ti ti-arrow-left"></i> Voltar ao índice
+  </a>
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Feature 04 · Card de jogo</p>
+    <h1 class="doc-title">Estado 3 — Após o jogo</h1>
+    <p class="doc-lead">Jogo encerrado. Tem dois sub-estados: contraído (3A) mostra o placar final + resultado do palpite do usuário, expandido (3B) revela o ranking completo de palpites com filtros.</p>
+  </header>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Variações</h2>
+
+    <div class="states-grid">
+
+      <!-- 3A contraído -->
+      <div class="mockup-stage">
+        <div class="mockup-label">
+          <span class="mockup-label-tag">3A</span>
+          <span class="mockup-label-title">Encerrado · contraído</span>
+        </div>
+        <div class="game-meta">
+          <div class="game-meta-left">
+            <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+            <span>Ontem · 20:00</span>
+            <span class="bullet">·</span>
+            <span class="context">Grupo G · 2ª rodada</span>
+          </div>
+        </div>
+        <div class="game-card" style="cursor: pointer;">
+          <div class="game-card-body">
+            <div class="team-block right">
+              <div class="team-name">Brasil</div>
+              <div class="flag"><span class="fi fi-br"></span></div>
+            </div>
+            <div class="center-score">
+              <div class="row">
+                <span class="num">2</span>
+                <span class="x">×</span>
+                <span class="num">1</span>
+              </div>
+              <div class="status">Encerrado</div>
+            </div>
+            <div class="team-block">
+              <div class="flag"><span class="fi fi-fr"></span></div>
+              <div class="team-name">França</div>
+            </div>
+          </div>
+          <div class="game-card-footer">
+            <div class="footer-left">
+              <span>Seu palpite:</span>
+              <span class="value">2 × 1</span>
+              <span class="result-pill cravou">Cravou</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: #fff; font-size: 13px; font-weight: 500;">+10 pts</span>
+              <i class="ti ti-chevron-down" style="color: var(--text-secondary); font-size: 16px;"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B expandido -->
+      <div class="mockup-stage">
+        <div class="mockup-label">
+          <span class="mockup-label-tag">3B</span>
+          <span class="mockup-label-title">Encerrado · expandido com ranking</span>
+        </div>
+        <div class="game-meta">
+          <div class="game-meta-left">
+            <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+            <span>Ontem · 20:00</span>
+            <span class="bullet">·</span>
+            <span class="context">Grupo G · 2ª rodada</span>
+          </div>
+        </div>
+        <div class="game-card">
+          <div class="ranking-header">
+            <div class="team-block right">
+              <div class="team-name">Brasil</div>
+              <div class="flag"><span class="fi fi-br"></span></div>
+            </div>
+            <div class="center-score">
+              <div class="row">
+                <span class="num">2</span>
+                <span class="x">×</span>
+                <span class="num">1</span>
+              </div>
+              <div class="status">Encerrado</div>
+            </div>
+            <div class="team-block">
+              <div class="flag"><span class="fi fi-fr"></span></div>
+              <div class="team-name">França</div>
+            </div>
+          </div>
+
+          <div class="chips-row">
+            <span class="chip active">Todos · 12</span>
+            <span class="chip">Cravou · 2</span>
+            <span class="chip">Vencedor · 5</span>
+            <span class="chip">Saldo · 1</span>
+            <span class="chip">Zerou · 4</span>
+          </div>
+
+          <div class="ranking-table-header">
+            <span>#</span>
+            <span>Jogador</span>
+            <span style="text-align: center;">Palpite</span>
+            <span>Resultado</span>
+            <span style="text-align: right;">Pontos</span>
+          </div>
+
+          <div class="ranking-row">
+            <span class="pos medal">1</span>
+            <span class="name">Carlos M.</span>
+            <span class="pick">2 × 1</span>
+            <span><span class="result-pill cravou">Cravou</span></span>
+            <div class="pts-cell">
+              <div class="pts">+10</div>
+              <div class="progress-bar"><div class="green" style="width: 100%;"></div></div>
+            </div>
+          </div>
+          <div class="ranking-row user">
+            <span class="pos medal">2</span>
+            <span class="name" style="font-weight: 500;">Você</span>
+            <span class="pick">2 × 1</span>
+            <span><span class="result-pill cravou">Cravou</span></span>
+            <div class="pts-cell">
+              <div class="pts">+10</div>
+              <div class="progress-bar"><div class="green" style="width: 100%;"></div></div>
+            </div>
+          </div>
+          <div class="ranking-row">
+            <span class="pos dim">3</span>
+            <span class="name">Ana P.</span>
+            <span class="pick">3 × 1</span>
+            <span><span class="result-pill vencedor">Vencedor</span></span>
+            <div class="pts-cell">
+              <div class="pts">+5</div>
+              <div class="progress-bar"><div class="blue" style="width: 50%;"></div></div>
+            </div>
+          </div>
+          <div class="ranking-row">
+            <span class="pos dim">4</span>
+            <span class="name">Rafa L.</span>
+            <span class="pick">2 × 0</span>
+            <span><span class="result-pill vencedor">Vencedor</span></span>
+            <div class="pts-cell">
+              <div class="pts">+5</div>
+              <div class="progress-bar"><div class="blue" style="width: 50%;"></div></div>
+            </div>
+          </div>
+          <div class="ranking-row">
+            <span class="pos dim">5</span>
+            <span class="name">Bruno S.</span>
+            <span class="pick">3 × 2</span>
+            <span><span class="result-pill saldo">Saldo</span></span>
+            <div class="pts-cell">
+              <div class="pts">+3</div>
+              <div class="progress-bar"><div class="amber" style="width: 30%;"></div></div>
+            </div>
+          </div>
+          <div class="ranking-row zerou">
+            <span class="pos dim">6</span>
+            <span class="name">Júlia T.</span>
+            <span class="pick">1 × 2</span>
+            <span><span class="result-pill zerou">Zerou</span></span>
+            <div class="pts-cell">
+              <div class="pts">0</div>
+              <div class="progress-bar"><div class="red" style="width: 0%;"></div></div>
+            </div>
+          </div>
+
+          <div class="ranking-footer">
+            <span>Mostrando 6 de 12 palpites</span>
+            <div class="right">
+              <button>Ver todos</button>
+              <i class="ti ti-chevron-up"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Estado 3A — contraído</h2>
+    <ul>
+      <li>Status textual <strong>"Encerrado"</strong> em vez de horário ou badge live</li>
+      <li>Pill de tipo de acerto colorida ao lado do palpite (Cravou / Vencedor / Saldo / Zerou)</li>
+      <li>Pontos ganhos em destaque (<code>+10 pts</code>) à direita</li>
+      <li>Chevron-down indica afordância de expansão</li>
+      <li>Card inteiro é tappable — tap expande pro estado 3B</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Estado 3B — expandido</h2>
+
+    <h3>Linha do usuário — destaque</h3>
+    <ul>
+      <li>Fundo azul-petróleo <code>#2C3E50</code> (em vez do <code>#4A4A4A</code> padrão)</li>
+      <li>Borda lateral esquerda âmbar <code>#FFC107</code> de 3px</li>
+      <li>Nome <strong>"Você"</strong> em weight 500</li>
+      <li>Padding esquerdo reduzido pra 17px pra compensar a borda</li>
+      <li>Progress bar usa fundo escuro alternativo <code>#1F2D3A</code> pra contrastar</li>
+    </ul>
+
+    <h3>Filtro por tipo de acerto (chips)</h3>
+    <ul>
+      <li>Horizontal scroll em telas estreitas</li>
+      <li>Chip ativo: fundo branco, texto escuro</li>
+      <li>Chip inativo: transparente, borda 0.5px, texto cinza</li>
+      <li>Sempre mostra contagem ao lado do nome: <code>Cravou · 2</code></li>
+      <li>"Todos" sempre disponível como primeiro chip</li>
+    </ul>
+
+    <h3>Barra de pontos</h3>
+    <p>Mostra proporção em relação ao máximo possível (10 pts) usando cor da mesma família da pill de resultado. Cravou = 100% verde, Vencedor = 50% azul, Saldo = 30% âmbar, Zerou = 0% vermelho.</p>
+
+    <h3>Ordenação e desempate</h3>
+    <ul>
+      <li>Primário: pontos desc</li>
+      <li>Desempate 1: quem tem o palpite mais próximo do placar real (menor distância euclidiana)</li>
+      <li>Desempate 2: ordem alfabética do nome</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">04</p>
+    <h2>Animação de expansão</h2>
+    <p>De 3A para 3B usar <code>max-height</code> + <code>transition: max-height 280ms ease-out</code>. Em React Native usar <code>LayoutAnimation</code> ou Reanimated com <code>withTiming</code>. Chevron rotaciona 180° (web: <code>transform: rotate(180deg) · transition: 200ms</code>).</p>
+
+    <div class="callout">
+      <p class="callout-title">Casos especiais</p>
+      <p>Usuários que não palpitaram aparecem no fim da lista com pill cinza <strong>"Não palpitou"</strong> e 0 pontos. Se há muitos palpites (50+), considerar virtualização da lista e a linha do usuário fixa no topo quando rolar.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">05</p>
+    <h2>Modelo de dados</h2>
+    <pre><code>// GET /jogo/:id/ranking
+{
+  "jogo_id": "jogo_001",
+  "total_palpites": 12,
+  "contagem_por_categoria": {
+    "cravou": 2, "vencedor": 5, "empate": 0, "saldo": 1, "zerou": 4
+  },
+  "ranking": [
+    {
+      "posicao": 1,
+      "usuario_id": "u_123",
+      "nome": "Carlos M.",
+      "palpite": { "casa": 2, "fora": 1 },
+      "categoria": "cravou",
+      "pontos": 10,
+      "eh_voce": false
+    },
+    {
+      "posicao": 2,
+      "nome": "Você",
+      "palpite": { "casa": 2, "fora": 1 },
+      "categoria": "cravou",
+      "pontos": 10,
+      "eh_voce": true
+    }
+    // ...
+  ]
+}</code></pre>
+  </section>
+
+  <section>
+    <p class="section-number">06</p>
+    <h2>Performance</h2>
+    <ul>
+      <li>Ranking é computado uma vez no encerramento do jogo (backend) e cacheado — não precisa ser realtime</li>
+      <li>Em listas longas (50+), virtualizar a renderização (FlashList no RN, react-window na web)</li>
+      <li>Manter linha do usuário sempre visível: usar sticky positioning ou pin no topo quando rolar pra fora</li>
+      <li>Filtros aplicados client-side a partir do payload completo — não fazer round-trip por chip</li>
+    </ul>
+  </section>
+
+</div>
+
+</body>
+</html>

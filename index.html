@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec — App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .feature-card {
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 12px;
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .feature-card:hover {
+    border-color: var(--doc-accent);
+    transform: translateY(-2px);
+  }
+  .feature-card .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--doc-accent);
+    letter-spacing: 1px;
+  }
+  .feature-card .name {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .feature-card .desc {
+    font-size: 14px;
+    color: var(--doc-text-muted);
+    margin: 0;
+  }
+  .feature-card .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .feature-card .tag {
+    font-size: 11px;
+    background: #F1EFE8;
+    color: var(--doc-text-muted);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .feature-card .status-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .feature-card .status-tag.ready {
+    background: #E8F5E9;
+    color: #1B5E20;
+  }
+  .feature-card .status-tag.draft {
+    background: #FFF3E0;
+    color: #BF6900;
+  }
+  .feature-card .status-tag.planned {
+    background: #ECEFF1;
+    color: #546E7A;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 32px 0 48px;
+  }
+  .hero-stat {
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .hero-stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--doc-text-muted);
+    margin: 0 0 4px;
+  }
+  .hero-stat .value {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .next-steps {
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Spec de produto · v2.0</p>
+    <h1 class="doc-title">App de bolão — Spec por feature</h1>
+    <p class="doc-lead">Documentação técnica e visual organizada por feature, pra desenvolvimento incremental no Claude Code. Cada arquivo é independente e pode ser passado isoladamente como contexto.</p>
+    <div class="doc-meta">
+      <span><strong>Plataformas</strong> · Web + Mobile</span>
+      <span><strong>Idioma</strong> · pt-BR</span>
+      <span><strong>Tema</strong> · Dark</span>
+      <span><strong>Última atualização</strong> · v2.0</span>
+    </div>
+  </header>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <p class="label">Features</p>
+      <p class="value">5</p>
+    </div>
+    <div class="hero-stat">
+      <p class="label">Telas mapeadas</p>
+      <p class="value">2</p>
+    </div>
+    <div class="hero-stat">
+      <p class="label">Estados de card</p>
+      <p class="value">5</p>
+    </div>
+    <div class="hero-stat">
+      <p class="label">Interativos</p>
+      <p class="value">1</p>
+    </div>
+  </div>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Como usar esta spec</h2>
+    <p class="section-lead">No Claude Code, anexe um arquivo de feature por vez como contexto. Cada feature contém especificação visual completa, comportamentos esperados, e quando aplicável um mockup interativo testável.</p>
+
+    <ol>
+      <li>Comece por <code>00-fundamentos.html</code> — tokens de design e componentes compartilhados (Flag, Pills).</li>
+      <li>Implemente <code>01-calendario.html</code> antes do card — é a porta de entrada e força os componentes compartilhados a serem desenhados de forma reutilizável.</li>
+      <li>Depois implemente o card de jogo nas suas variações: <code>02-jogo-antes.html</code>, <code>03-jogo-durante.html</code>, <code>04-jogo-encerrado.html</code>.</li>
+      <li>Use o mockup interativo no calendário pra validar fluxos de navegação antes de codar.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Features</h2>
+    <p class="section-lead">Clique em cada card pra abrir a spec completa daquela feature.</p>
+
+    <div class="feature-grid">
+
+      <a class="feature-card" href="00-fundamentos.html">
+        <span class="num">00</span>
+        <h3 class="name">Fundamentos</h3>
+        <p class="desc">Sistema de design, tokens de cor, tipografia, bandeiras e mapeamento de países, sistema de pontuação.</p>
+        <div class="tags">
+          <span class="status-tag ready">Pronto</span>
+          <span class="tag">Tokens</span>
+          <span class="tag">Cores</span>
+          <span class="tag">Bandeiras</span>
+        </div>
+      </a>
+
+      <a class="feature-card" href="01-calendario.html">
+        <span class="num">01</span>
+        <h3 class="name">Calendário · Agenda semanal</h3>
+        <p class="desc">Tela inicial do app. Strip semanal navegável + lista cronológica de jogos do dia. Inclui mockup interativo.</p>
+        <div class="tags">
+          <span class="status-tag ready">Pronto · interativo</span>
+          <span class="tag">Mobile-first</span>
+          <span class="tag">Tela inicial</span>
+        </div>
+      </a>
+
+      <a class="feature-card" href="02-jogo-antes.html">
+        <span class="num">02</span>
+        <h3 class="name">Card de jogo · Antes</h3>
+        <p class="desc">Estado pré-jogo. Inputs de palpite, countdown da janela, 3 variações (sem palpite, salvo, urgente).</p>
+        <div class="tags">
+          <span class="status-tag ready">Pronto</span>
+          <span class="tag">Card</span>
+          <span class="tag">Inputs</span>
+        </div>
+      </a>
+
+      <a class="feature-card" href="03-jogo-durante.html">
+        <span class="num">03</span>
+        <h3 class="name">Card de jogo · Ao vivo</h3>
+        <p class="desc">Estado durante o jogo. Placar live, badge ao vivo, pontuação provisória com barra de progresso.</p>
+        <div class="tags">
+          <span class="status-tag ready">Pronto</span>
+          <span class="tag">Card</span>
+          <span class="tag">Live</span>
+        </div>
+      </a>
+
+      <a class="feature-card" href="04-jogo-encerrado.html">
+        <span class="num">04</span>
+        <h3 class="name">Card de jogo · Encerrado</h3>
+        <p class="desc">Card contraído e expandido com ranking. Filtros por tipo de acerto, linha do usuário destacada.</p>
+        <div class="tags">
+          <span class="status-tag ready">Pronto</span>
+          <span class="tag">Card</span>
+          <span class="tag">Ranking</span>
+        </div>
+      </a>
+
+      <a class="feature-card" style="opacity: 0.6; pointer-events: none;" href="#">
+        <span class="num">05</span>
+        <h3 class="name">Ranking geral</h3>
+        <p class="desc">Leaderboard somatório de todos os jogos. Filtros por bolão, período, e badges de conquistas.</p>
+        <div class="tags">
+          <span class="status-tag planned">Planejado</span>
+          <span class="tag">Tela</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Roadmap de implementação</h2>
+    <p class="section-lead">Ordem sugerida pra construir o app no Claude Code, fase por fase. Cada fase referencia o arquivo de feature correspondente.</p>
+
+    <div class="next-steps">
+      <ol>
+        <li><strong>Fase 1 · Setup</strong> — tokens de design, fontes, bibliotecas. Ver <a href="00-fundamentos.html">00-fundamentos</a>.</li>
+        <li><strong>Fase 2 · Componentes atômicos</strong> — <code>&lt;Flag /&gt;</code>, <code>&lt;ResultPill /&gt;</code>, <code>&lt;CountdownPill /&gt;</code>. Ver <a href="00-fundamentos.html">00-fundamentos</a>.</li>
+        <li><strong>Fase 3 · Tela de calendário</strong> — WeekStrip, GameRow compacto, navegação. Ver <a href="01-calendario.html">01-calendario</a>.</li>
+        <li><strong>Fase 4 · Card de jogo (estado 1)</strong> — inputs de palpite, countdown, validação. Ver <a href="02-jogo-antes.html">02-jogo-antes</a>.</li>
+        <li><strong>Fase 5 · Card de jogo (estado 2)</strong> — integração com placar live, pontuação provisória. Ver <a href="03-jogo-durante.html">03-jogo-durante</a>.</li>
+        <li><strong>Fase 6 · Card de jogo (estado 3)</strong> — ranking expandido, animação, filtros. Ver <a href="04-jogo-encerrado.html">04-jogo-encerrado</a>.</li>
+        <li><strong>Fase 7 · Máquina de estados</strong> — transições entre estados conforme tempo e backend.</li>
+        <li><strong>Fase 8 · A11y e edge cases</strong> — adiados, cancelados, offline, sem palpite.</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

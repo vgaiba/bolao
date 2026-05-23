@@ -1,0 +1,346 @@
+/* ============================================================ */
+/* TOKENS DE DESIGN — App de Bolão                                */
+/* Compartilhado entre todas as features.                         */
+/* ============================================================ */
+
+:root {
+  /* card surfaces */
+  --card-bg: #4A4A4A;
+  --card-bg-footer: #3D3D3D;
+  --card-border: #5A5A5A;
+  --card-divider: #424242;
+  --card-inner: #2A2A2A;
+  --app-bg: #1F1F1F;
+  --app-bg-deep: #0F0F0F;
+
+  /* text */
+  --text-primary: #ffffff;
+  --text-secondary: #B8B8B8;
+  --text-tertiary: #888888;
+  --text-muted: #666666;
+
+  /* semantics */
+  --accent-amber: #FFC107;
+  --accent-amber-bg: #4E342E;
+  --accent-amber-text: #FFCC80;
+  --accent-green: #66BB6A;
+  --accent-green-bg: #1B5E20;
+  --accent-green-text: #A5D6A7;
+  --accent-green-deep: #2E7D32;
+  --accent-blue: #42A5F5;
+  --accent-blue-bg: #0D47A1;
+  --accent-blue-text: #90CAF9;
+  --accent-red: #EF5350;
+  --accent-red-bg: #5A1F1F;
+  --accent-red-text: #EF9A9A;
+  --accent-red-border: #C62828;
+
+  /* highlight da linha do usuário */
+  --user-row-bg: #2C3E50;
+  --user-row-inner: #1F2D3A;
+
+  /* doc shell (páginas de spec) */
+  --doc-bg: #F7F6F2;
+  --doc-surface: #FFFFFF;
+  --doc-border: #E5E2D9;
+  --doc-text: #1A1A1A;
+  --doc-text-muted: #6B6B6B;
+  --doc-accent: #C6531E;
+  --doc-code-bg: #1E1E1E;
+  --doc-code-text: #E6E6E6;
+
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+/* ============================================================ */
+/* RESET / BASE                                                   */
+/* ============================================================ */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--doc-bg);
+  color: var(--doc-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================ */
+/* LAYOUT DA PÁGINA DE SPEC                                       */
+/* ============================================================ */
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 60px 32px 100px;
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--doc-border);
+  padding-bottom: 32px;
+  margin-bottom: 48px;
+}
+.doc-eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--doc-accent);
+  margin: 0 0 12px;
+}
+.doc-title {
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+.doc-lead {
+  font-size: 17px;
+  color: var(--doc-text-muted);
+  margin: 0;
+  max-width: 640px;
+}
+.doc-meta {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--doc-text-muted);
+  flex-wrap: wrap;
+}
+.doc-meta span strong { color: var(--doc-text); font-weight: 500; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--doc-text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.back-link:hover { color: var(--doc-accent); }
+
+section { margin-bottom: 72px; }
+.section-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--doc-accent);
+  letter-spacing: 0.5px;
+  margin: 0 0 8px;
+}
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 32px 0 12px;
+  letter-spacing: -0.01em;
+}
+h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+.section-lead {
+  color: var(--doc-text-muted);
+  font-size: 16px;
+  margin: 0 0 28px;
+  max-width: 680px;
+}
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 4px; }
+
+code, .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+}
+p code, li code, td code {
+  background: rgba(198, 83, 30, 0.08);
+  color: var(--doc-accent);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+pre {
+  background: var(--doc-code-bg);
+  color: var(--doc-code-text);
+  padding: 18px 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 16px 0;
+}
+pre code { background: transparent; color: inherit; padding: 0; }
+
+/* ============ TABLES ============ */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 16px 0;
+  background: var(--doc-surface);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--doc-border);
+}
+th, td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--doc-border);
+}
+th {
+  background: #FAF8F2;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+tbody tr:last-child td { border-bottom: none; }
+
+/* ============ CALLOUTS ============ */
+.callout {
+  border-left: 3px solid var(--doc-accent);
+  background: #FFF7F0;
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.callout-title {
+  font-weight: 600;
+  margin: 0 0 4px;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--doc-accent);
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* ============ MOCKUP STAGE ============ */
+.mockup-stage {
+  background: #2A2A2A;
+  border-radius: 16px;
+  padding: 32px;
+  margin: 24px 0 32px;
+  border: 1px solid var(--doc-border);
+}
+.mockup-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mockup-label-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.08);
+  color: #B8B8B8;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.mockup-label-title {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mobile-stage {
+  background: var(--app-bg-deep);
+  border-radius: 16px;
+  padding: 24px 16px;
+  margin: 24px 0 32px;
+  border: 1px solid var(--doc-border);
+  display: flex;
+  justify-content: center;
+}
+
+.device-frame {
+  background: var(--app-bg);
+  border-radius: 28px;
+  padding: 14px 10px;
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid #2A2A2A;
+}
+
+/* ============ FLAG WRAPPERS (compartilhado) ============ */
+.flag {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgba(255,255,255,0.15);
+  flex-shrink: 0;
+}
+.flag span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background-size: cover;
+  background-position: center;
+}
+.flag-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgba(255,255,255,0.15);
+  flex-shrink: 0;
+}
+.flag-mini span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background-size: cover;
+  background-position: center;
+}
+
+/* ============ PILLS DE RESULTADO (compartilhado) ============ */
+.result-pill {
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 8px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.result-pill.cravou { background: var(--accent-green-bg); color: var(--accent-green-text); }
+.result-pill.vencedor { background: var(--accent-blue-bg); color: var(--accent-blue-text); }
+.result-pill.saldo { background: var(--accent-amber-bg); color: var(--accent-amber-text); }
+.result-pill.zerou { background: #3E2723; color: var(--accent-red-text); }
+
+/* ============ ANIMAÇÕES COMPARTILHADAS ============ */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@keyframes pulse-warn {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ RESPONSIVO BÁSICO ============ */
+@media (max-width: 720px) {
+  .page { padding: 40px 20px 80px; }
+  .doc-title { font-size: 28px; }
+  .mockup-stage { padding: 20px 16px; }
+}

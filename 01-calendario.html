@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 · Calendário — Spec App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* =================== CALENDÁRIO =================== */
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 14px;
+  }
+  .cal-nav .left { display: flex; align-items: center; gap: 8px; color: #fff; }
+  .cal-nav .left .month { font-size: 17px; font-weight: 500; cursor: pointer; }
+  .cal-nav .right { display: flex; align-items: center; gap: 14px; color: var(--text-secondary); }
+  .cal-nav i { font-size: 18px; cursor: pointer; }
+  .cal-nav .menu { color: #fff; font-size: 20px; }
+
+  .week-strip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .week-strip-header .arrows { display: flex; gap: 14px; }
+  .week-strip-header .arrows i {
+    font-size: 14px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .week-strip-header .arrows i:hover { color: #fff; }
+
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.18s;
+  }
+  .day-cell:hover { background: rgba(255,255,255,0.05); }
+  .day-cell .dow {
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .day-cell .num {
+    color: var(--text-secondary);
+    font-size: 17px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .day-cell .dots {
+    display: flex;
+    gap: 2px;
+    margin-top: 4px;
+    height: 4px;
+    min-height: 4px;
+  }
+  .day-cell .dots span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+  .day-cell.selected { background: var(--accent-amber) !important; }
+  .day-cell.selected .dow { color: #5A3D00; font-weight: 500; }
+  .day-cell.selected .num { color: #1A1A1A; font-weight: 600; }
+  .day-cell.selected .dots span { background: #1A1A1A; }
+  .day-cell.selected .dots span.future { opacity: 0.4; }
+  .day-cell.is-today .num::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .day-cell.selected.is-today .num::after { background: #1A1A1A; }
+
+  .dot-played { background: var(--accent-green); }
+  .dot-live { background: var(--accent-red); animation: pulse-dot 1.5s ease-in-out infinite; }
+  .dot-future { background: #6A6A6A; }
+  .dot-nopick { background: var(--accent-amber); }
+
+  .day-header {
+    margin: 18px 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fade-in 0.25s ease-out;
+  }
+  .day-header .title { color: #fff; font-size: 18px; font-weight: 500; }
+  .day-header .subtitle { color: var(--text-tertiary); font-size: 12px; margin-top: 2px; }
+  .day-header .pts-pill {
+    background: #2A2A2A;
+    border: 0.5px solid var(--card-border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    text-align: right;
+  }
+  .day-header .pts-pill .label {
+    color: var(--text-tertiary);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .day-header .pts-pill .value {
+    color: var(--accent-green);
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-header .pts-pill .value.neutral { color: var(--text-secondary); }
+
+  .day-games {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 4px 8px;
+    animation: fade-in 0.25s ease-out;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    animation: fade-in 0.25s ease-out;
+  }
+  .empty-state i {
+    font-size: 28px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .empty-state .next {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .game-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .time-gutter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+  .time-gutter .start {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-gutter .end {
+    color: var(--text-muted);
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  .game-row-card {
+    background: var(--card-bg-footer);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    border-left: 3px solid #6A6A6A;
+    transition: transform 0.12s ease-out, background 0.12s;
+  }
+  .game-row-card:hover { background: #444; }
+  .game-row-card:active { transform: scale(0.98); }
+  .game-row-card.encerrado { border-left-color: var(--accent-green); }
+  .game-row-card.ao-vivo { border-left-color: var(--accent-red-border); }
+  .game-row-card.sem-palpite { border-left-color: var(--accent-amber); }
+
+  .game-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .game-row-top .left { display: flex; align-items: center; gap: 8px; }
+  .game-row-top .group { color: var(--text-tertiary); font-size: 10px; }
+
+  .status-pill {
+    font-size: 8px;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .status-pill.encerrado { background: var(--accent-green-bg); color: var(--accent-green-text); }
+  .status-pill.agendado { background: #2A2A2A; color: var(--text-secondary); }
+  .status-pill.adiado { background: #2A2A2A; color: var(--text-tertiary); }
+  .status-pill.ao-vivo-pill {
+    background: var(--accent-red-border);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .status-pill.ao-vivo-pill .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  .game-row-confronto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .game-row-team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .game-row-team.right { justify-content: flex-end; }
+  .game-row-team .name {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .game-row-score {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-row-score .x { color: var(--text-muted); font-size: 10px; }
+  .game-row-vs { color: var(--text-muted); font-size: 11px; }
+
+  .game-row-footer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 0.5px solid var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+  .game-row-footer .pick { color: #fff; font-size: 11px; font-weight: 500; }
+  .game-row-footer .alert { color: var(--accent-amber); font-weight: 500; }
+  .game-row-footer i { font-size: 11px; }
+  .game-row-footer .check { color: var(--accent-green); }
+
+  .countdown-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--accent-amber);
+    font-size: 10px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .countdown-mini i { font-size: 10px; }
+
+  .provisional-mini {
+    background: var(--accent-green-deep);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 8px;
+  }
+
+  .tab-bar {
+    margin-top: 14px;
+    padding: 10px 6px 4px;
+    border-top: 0.5px solid #2A2A2A;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .tab-bar .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+  }
+  .tab-bar .tab i { font-size: 20px; }
+  .tab-bar .tab span { font-size: 9px; }
+  .tab-bar .tab.active { color: var(--accent-amber); }
+  .tab-bar .tab.active span { font-weight: 500; }
+
+  /* legend pra documentação */
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .legend-row .swatch-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-row .swatch-bar {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* toast pra simular navegação */
+  .toast-host {
+    position: relative;
+    height: 0;
+  }
+  .toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1A1A1A;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 24px;
+    font-size: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    z-index: 100;
+    border: 0.5px solid #444;
+    animation: toast-in 0.2s ease-out;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast i { color: var(--accent-amber); }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* controles externos pra demo */
+  .demo-controls {
+    background: #FFF7F0;
+    border: 1px solid #F0D4B8;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--doc-text);
+  }
+  .demo-controls strong {
+    color: var(--doc-accent);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .demo-controls ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .demo-controls li { margin-bottom: 4px; }
+  .demo-controls kbd {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <a href="index.html" class="back-link">
+    <i class="ti ti-arrow-left"></i> Voltar ao índice
+  </a>
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Feature 01 · Calendário</p>
+    <h1 class="doc-title">Agenda semanal — tela inicial</h1>
+    <p class="doc-lead">Tela inicial do app, mobile-first. Strip semanal navegável no topo + lista cronológica de jogos do dia selecionado abaixo. Inspirada no Google Calendar mas adaptada pro contexto de bolão.</p>
+  </header>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Mockup interativo</h2>
+    <p class="section-lead">Versão funcional pra testar fluxos. Você pode clicar nos dias da semana pra trocar, navegar entre semanas com as setas, e clicar nos jogos pra ver a simulação de navegação pra tela do jogo.</p>
+
+    <div class="demo-controls">
+      <strong>Como interagir</strong>
+      <ul>
+        <li>Toque em qualquer dia do strip semanal pra ver os jogos daquele dia</li>
+        <li>Use as setas <kbd>‹</kbd> <kbd>›</kbd> pra navegar entre semanas</li>
+        <li>Clique no nome do mês pra voltar pra "hoje"</li>
+        <li>Toque em qualquer card de jogo pra simular a navegação pra tela do jogo</li>
+        <li>Teclas <kbd>←</kbd> <kbd>→</kbd> também trocam o dia</li>
+      </ul>
+    </div>
+
+    <div class="mobile-stage">
+      <div class="device-frame">
+        <div class="toast-host" id="toast-host"></div>
+
+        <div class="cal-nav">
+          <div class="left">
+            <i class="ti ti-menu-2 menu" aria-hidden="true"></i>
+            <span class="month" id="month-label" title="Voltar pra hoje">Junho</span>
+            <i class="ti ti-chevron-down" style="font-size: 14px; color: var(--text-tertiary);" aria-hidden="true"></i>
+          </div>
+          <div class="right">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <i class="ti ti-bell" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="week-strip-header">
+          <span id="week-label">Semana 3 · Jun 9–15</span>
+          <div class="arrows">
+            <i class="ti ti-chevron-left" id="week-prev" aria-hidden="true"></i>
+            <i class="ti ti-chevron-right" id="week-next" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="week-strip" id="week-strip"></div>
+
+        <div id="day-header"></div>
+        <div id="day-games"></div>
+
+        <div class="tab-bar">
+          <div class="tab active"><i class="ti ti-calendar"></i><span>Agenda</span></div>
+          <div class="tab"><i class="ti ti-trophy"></i><span>Ranking</span></div>
+          <div class="tab"><i class="ti ti-users"></i><span>Bolão</span></div>
+          <div class="tab"><i class="ti ti-user"></i><span>Perfil</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Estrutura vertical</h2>
+    <p>A tela tem 5 zonas verticais, otimizada pra polegar mobile:</p>
+    <ol>
+      <li><strong>Header de navegação</strong> — menu hambúrguer · mês atual (tappable abre picker) · busca · notificações</li>
+      <li><strong>Strip semanal</strong> — header de contexto + 7 colunas iguais com dia da semana, número e indicadores</li>
+      <li><strong>Header do dia selecionado</strong> — data formatada + resumo de jogos + pill de pontos do dia</li>
+      <li><strong>Lista cronológica de jogos</strong> — uma linha por jogo, com gutter de horário à esquerda</li>
+      <li><strong>Tab bar inferior</strong> — Agenda · Ranking · Bolão · Perfil</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Strip semanal</h2>
+    <p>Sete colunas iguais (<code>grid-template-columns: repeat(7, 1fr)</code>), com três informações por dia:</p>
+    <ul>
+      <li><strong>Dia da semana abreviado</strong> (Seg, Ter, ...) em 10px uppercase</li>
+      <li><strong>Número do dia</strong> em 17px / weight 500</li>
+      <li><strong>Indicadores de jogos</strong> — bolinhas de 4px abaixo do número</li>
+    </ul>
+    <p>O dia selecionado tem fundo âmbar <code>#FFC107</code>, texto preto, border-radius 12px. Diferente do "círculo de hoje" do Google Calendar — uso bloco pra dar mais peso visual em mobile.</p>
+
+    <h3>Indicadores de jogo (bolinhas)</h3>
+    <div class="legend-grid">
+      <div class="legend-row"><span class="swatch-dot" style="background: #66BB6A;"></span><span>Jogo encerrado (já palpitado)</span></div>
+      <div class="legend-row"><span class="swatch-dot" style="background: #EF5350;"></span><span>Jogo ao vivo (pulsa)</span></div>
+      <div class="legend-row"><span class="swatch-dot" style="background: #6A6A6A;"></span><span>Jogo futuro com palpite</span></div>
+      <div class="legend-row"><span class="swatch-dot" style="background: #FFC107;"></span><span>Jogo futuro sem palpite</span></div>
+    </div>
+    <p>Limite visual: máximo 5 bolinhas por dia (mais que isso, mostrar "+N"). Quando o dia está selecionado, todas as bolinhas viram pretas com opacities diferentes pra evitar conflito com o fundo âmbar.</p>
+
+    <h3>Marcador de "hoje"</h3>
+    <p>Quando o usuário navega pra outra semana, o dia de hoje recebe um ponto branco extra abaixo do número, pra ele saber onde voltar. Tap em "Junho" no header serve de atalho pra voltar.</p>
+  </section>
+
+  <section>
+    <p class="section-number">04</p>
+    <h2>Lista de jogos do dia</h2>
+    <p>Cada jogo é uma linha com duas colunas: <strong>gutter de horário fixo de 44px à esquerda</strong> + <strong>card do jogo flexível à direita</strong>.</p>
+
+    <h3>Borda lateral colorida</h3>
+    <table>
+      <thead><tr><th>Cor</th><th>Significado</th><th>Token</th></tr></thead>
+      <tbody>
+        <tr><td>Verde</td><td>Jogo encerrado</td><td><code>--accent-green</code></td></tr>
+        <tr><td>Vermelha</td><td>Jogo ao vivo</td><td><code>--accent-red-border</code></td></tr>
+        <tr><td>Cinza</td><td>Jogo futuro com palpite salvo</td><td><code>#6A6A6A</code></td></tr>
+        <tr><td>Âmbar</td><td>Jogo futuro sem palpite</td><td><code>--accent-amber</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Estrutura do card</h3>
+    <ol>
+      <li><strong>Top:</strong> status pill + grupo à esquerda · métrica contextual à direita (pontos/countdown/provisional)</li>
+      <li><strong>Confronto:</strong> bandeira mini (22×22) + nome + placar/vs + nome + bandeira mini</li>
+      <li><strong>Footer:</strong> separador 0.5px + linha do palpite (ícone + label + valor + estado)</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="section-number">05</p>
+    <h2>Card de pontos do dia</h2>
+    <ul>
+      <li><strong>Dia presente ou passado com jogos:</strong> mostra pontos somados em verde</li>
+      <li><strong>Dia futuro:</strong> troca por "N jogos · M com palpite" em texto neutro</li>
+      <li><strong>Dia sem jogos:</strong> oculta o pill</li>
+      <li><strong>Tap:</strong> abre detalhamento dos pontos por jogo</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">06</p>
+    <h2>Interações e gestos</h2>
+    <ul>
+      <li><strong>Tap em card de jogo:</strong> navega pra tela cheia do jogo (push horizontal)</li>
+      <li><strong>Tap em dia do strip:</strong> seleciona o dia, lista atualiza com fade 200ms</li>
+      <li><strong>Swipe horizontal no strip:</strong> navega entre semanas</li>
+      <li><strong>Swipe horizontal na lista:</strong> navega entre dias</li>
+      <li><strong>Pull to refresh na lista:</strong> atualiza placares ao vivo + pontos</li>
+      <li><strong>Long press num jogo:</strong> menu rápido (compartilhar, definir lembrete)</li>
+      <li><strong>Tap em "Junho":</strong> volta pra hoje (atalho)</li>
+    </ul>
+
+    <h3>Sticky behavior</h3>
+    <p>Em listas longas, o header de navegação + strip semanal + header do dia ficam sticky no topo. Usuário sempre sabe onde está e pode trocar de dia sem voltar ao topo.</p>
+  </section>
+
+  <section>
+    <p class="section-number">07</p>
+    <h2>Estados vazios e edge cases</h2>
+    <ul>
+      <li><strong>Dia sem jogos:</strong> ilustração + "Sem jogos hoje · Próximo: sexta, Holanda × Senegal" + botão "Ver próximo dia"</li>
+      <li><strong>Semana sem jogos:</strong> resumo da rodada anterior + countdown pra próxima</li>
+      <li><strong>Jogo adiado:</strong> pill cinza "Adiado", borda lateral cinza, card com opacity 0.7</li>
+      <li><strong>Jogo cancelado:</strong> pill cinza "Cancelado", strike-through no nome dos times</li>
+      <li><strong>Loading:</strong> skeleton com 3 linhas placeholder, strip sem indicadores</li>
+      <li><strong>Sem conexão:</strong> banner no topo "Modo offline · placares podem estar desatualizados"</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">08</p>
+    <h2>Navegação entre telas</h2>
+    <ol>
+      <li><strong>Calendário → Jogo:</strong> push horizontal (slide da direita). Tela do jogo tem back arrow no header.</li>
+      <li><strong>Calendário → outra tab:</strong> troca de tab bar, sem animação. Scroll position preservado.</li>
+    </ol>
+    <p>Voltar do jogo pra agenda preserva: dia selecionado, scroll position da lista, e atualiza o card daquele jogo caso o palpite tenha sido editado.</p>
+  </section>
+
+  <section>
+    <p class="section-number">09</p>
+    <h2>Modelo de dados consumido</h2>
+    <pre><code>// Resposta da API GET /agenda?from=2026-06-09&to=2026-06-15
+{
+  "semana_inicio": "2026-06-09",
+  "dias": [
+    {
+      "data": "2026-06-09",
+      "dia_semana": "seg",
+      "indicadores": ["played", "played"],
+      "pontos_dia": 15,
+      "total_jogos": 2,
+      "jogos": [/* lista de jogos */]
+    },
+    // ...
+  ]
+}</code></pre>
+
+    <p>Estrutura de um jogo na lista:</p>
+    <pre><code>{
+  "id": "jogo_001",
+  "hora_inicio": "13:00",
+  "hora_fim": "14:50",
+  "status": "encerrado",
+  "grupo": "Grupo G",
+  "time_casa": { "iso": "br", "nome": "Brasil" },
+  "time_fora": { "iso": "fr", "nome": "França" },
+  "placar": { "casa": 2, "fora": 1 },
+  "minuto_atual": null,
+  "meu_palpite": { "casa": 2, "fora": 1, "salvo": true },
+  "resultado_palpite": { "categoria": "cravou", "pontos": 10 },
+  "janela_palpite_fecha_em_segundos": null
+}</code></pre>
+  </section>
+
+</div>
+
+<script>
+const APP = (() => {
+
+  // ============ DADOS MOCK ============
+  // Estrutura: chave = 'YYYY-MM-DD', valor = lista de jogos
+  const todayISO = (() => {
+    const d = new Date();
+    return d.toISOString().split('T')[0];
+  })();
+
+  const jogosPorDia = {
+    // segunda
+    '__OFFSET_-3__': [
+      { id: 'g1', start: '13:00', end: '14:50', status: 'encerrado', group: 'Grupo A',
+        home: { iso: 'de', nome: 'Alemanha' }, away: { iso: 'jp', nome: 'Japão' },
+        score: { home: 1, away: 2 }, pick: { home: 1, away: 1 }, result: 'zerou', pts: 0 },
+      { id: 'g2', start: '16:00', end: '17:50', status: 'encerrado', group: 'Grupo A',
+        home: { iso: 'es', nome: 'Espanha' }, away: { iso: 'cr', nome: 'Costa Rica' },
+        score: { home: 7, away: 0 }, pick: { home: 3, away: 0 }, result: 'vencedor', pts: 5 },
+    ],
+    // terça
+    '__OFFSET_-2__': [
+      { id: 'g3', start: '16:00', end: '17:50', status: 'encerrado', group: 'Grupo B',
+        home: { iso: 'gb-eng', nome: 'Inglaterra' }, away: { iso: 'ir', nome: 'Irã' },
+        score: { home: 6, away: 2 }, pick: { home: 2, away: 0 }, result: 'vencedor', pts: 5 },
+    ],
+    // quarta — vazio
+    '__OFFSET_-1__': [],
+    // hoje (quinta no mockup)
+    '__OFFSET_0__': [
+      { id: 'g4', start: '13:00', end: '14:50', status: 'encerrado', group: 'Grupo G',
+        home: { iso: 'br', nome: 'Brasil' }, away: { iso: 'fr', nome: 'França' },
+        score: { home: 2, away: 1 }, pick: { home: 2, away: 1 }, result: 'cravou', pts: 10 },
+      { id: 'g5', start: '16:00', end: '17:50', status: 'ao_vivo', group: 'Grupo C', minute: 67,
+        home: { iso: 'ar', nome: 'Argentina' }, away: { iso: 'mx', nome: 'México' },
+        score: { home: 1, away: 0 }, pick: { home: 2, away: 0 }, provisional: 5, provisional_desc: 'Se acabasse agora: vencedor' },
+      { id: 'g6', start: '20:00', end: '21:50', status: 'agendado', group: 'Grupo A',
+        home: { iso: 'nl', nome: 'Holanda' }, away: { iso: 'sn', nome: 'Senegal' },
+        pick: { home: 2, away: 1 }, countdown_minutes: 205 },
+    ],
+    // sexta
+    '__OFFSET_1__': [
+      { id: 'g7', start: '13:00', end: '14:50', status: 'agendado', group: 'Grupo F',
+        home: { iso: 'be', nome: 'Bélgica' }, away: { iso: 'ca', nome: 'Canadá' },
+        pick: { home: 1, away: 0 }, countdown_minutes: 1500 },
+      { id: 'g8', start: '22:00', end: '23:50', status: 'agendado', group: 'Grupo E',
+        home: { iso: 'ec', nome: 'Equador' }, away: { iso: 'qa', nome: 'Catar' },
+        pick: null, countdown_minutes: 2040 },
+    ],
+    // sábado
+    '__OFFSET_2__': [
+      { id: 'g9', start: '10:00', end: '11:50', status: 'agendado', group: 'Grupo D',
+        home: { iso: 'au', nome: 'Austrália' }, away: { iso: 'tn', nome: 'Tunísia' },
+        pick: null, countdown_minutes: 2700 },
+      { id: 'g10', start: '13:00', end: '14:50', status: 'agendado', group: 'Grupo D',
+        home: { iso: 'pl', nome: 'Polônia' }, away: { iso: 'sa', nome: 'Arábia Saudita' },
+        pick: { home: 2, away: 0 }, countdown_minutes: 2880 },
+      { id: 'g11', start: '22:00', end: '23:50', status: 'agendado', group: 'Grupo C',
+        home: { iso: 'pl', nome: 'Polônia' }, away: { iso: 'ar', nome: 'Argentina' },
+        pick: null, countdown_minutes: 3420 },
+    ],
+    // domingo
+    '__OFFSET_3__': [
+      { id: 'g12', start: '16:00', end: '17:50', status: 'adiado', group: 'Grupo H',
+        home: { iso: 'pt', nome: 'Portugal' }, away: { iso: 'uy', nome: 'Uruguai' },
+        pick: null },
+    ],
+  };
+
+  // ============ ESTADO ============
+  const state = {
+    today: new Date(),
+    selectedDate: new Date(),       // dia selecionado
+    weekStart: null,                // início da semana exibida (segunda)
+  };
+
+  // ============ HELPERS DE DATA ============
+  function startOfWeek(date) {
+    const d = new Date(date);
+    const day = d.getDay();                  // 0=dom, 1=seg, ..., 6=sab
+    const diff = day === 0 ? -6 : 1 - day;   // pra segunda
+    d.setDate(d.getDate() + diff);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function addDays(date, n) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  function isoDate(date) { return date.toISOString().split('T')[0]; }
+  function sameDay(a, b) { return isoDate(a) === isoDate(b); }
+
+  function dayDiffFromToday(date) {
+    const a = new Date(date); a.setHours(0,0,0,0);
+    const b = new Date(state.today); b.setHours(0,0,0,0);
+    return Math.round((a - b) / (1000 * 60 * 60 * 24));
+  }
+
+  function getJogos(date) {
+    const offset = dayDiffFromToday(date);
+    const key = `__OFFSET_${offset}__`;
+    return jogosPorDia[key] || [];
+  }
+
+  // ============ FORMATAÇÃO ============
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const MESES_ABREV = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const DOW_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+  function formatCountdown(minutes) {
+    if (minutes < 60) return `${minutes}min`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h < 24) return m > 0 ? `${h}h ${m}min` : `${h}h`;
+    const d = Math.floor(h / 24);
+    return `${d}d ${h % 24}h`;
+  }
+
+  // ============ INDICADORES ============
+  function jogoIndicator(jogo) {
+    if (jogo.status === 'encerrado') return 'played';
+    if (jogo.status === 'ao_vivo') return 'live';
+    if (jogo.status === 'agendado') return jogo.pick ? 'future' : 'nopick';
+    if (jogo.status === 'adiado') return 'future';
+    return 'future';
+  }
+
+  function pontosDoDia(date) {
+    const jogos = getJogos(date);
+    return jogos
+      .filter(j => j.status === 'encerrado')
+      .reduce((sum, j) => sum + (j.pts || 0), 0);
+  }
+
+  // ============ RENDER ============
+  function render() {
+    renderMonthLabel();
+    renderWeekLabel();
+    renderWeekStrip();
+    renderDayHeader();
+    renderDayGames();
+  }
+
+  function renderMonthLabel() {
+    document.getElementById('month-label').textContent = MESES[state.selectedDate.getMonth()];
+  }
+
+  function renderWeekLabel() {
+    const start = state.weekStart;
+    const end = addDays(start, 6);
+    const sameMonth = start.getMonth() === end.getMonth();
+    const weekNum = Math.ceil(((start - new Date(start.getFullYear(), 0, 1)) / (1000*60*60*24) + 1) / 7);
+    let label;
+    if (sameMonth) {
+      label = `Semana ${weekNum} · ${MESES_ABREV[start.getMonth()]} ${start.getDate()}–${end.getDate()}`;
+    } else {
+      label = `${MESES_ABREV[start.getMonth()]} ${start.getDate()} – ${MESES_ABREV[end.getMonth()]} ${end.getDate()}`;
+    }
+    document.getElementById('week-label').textContent = label;
+  }
+
+  function renderWeekStrip() {
+    const strip = document.getElementById('week-strip');
+    strip.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(state.weekStart, i);
+      const isSelected = sameDay(date, state.selectedDate);
+      const isToday = sameDay(date, state.today);
+
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      if (isSelected) cell.classList.add('selected');
+      if (isToday) cell.classList.add('is-today');
+
+      // dow
+      const dow = document.createElement('span');
+      dow.className = 'dow';
+      dow.textContent = DOW[date.getDay()];
+      cell.appendChild(dow);
+
+      // num
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = date.getDate();
+      cell.appendChild(num);
+
+      // dots
+      const jogos = getJogos(date);
+      const dots = document.createElement('div');
+      dots.className = 'dots';
+      const visibleDots = jogos.slice(0, 5);
+      visibleDots.forEach(j => {
+        const dot = document.createElement('span');
+        const type = jogoIndicator(j);
+        if (isSelected) {
+          dot.className = (type === 'played' || type === 'live') ? '' : 'future';
+        } else {
+          dot.className = `dot-${type}`;
+        }
+        dots.appendChild(dot);
+      });
+      cell.appendChild(dots);
+
+      cell.addEventListener('click', () => {
+        state.selectedDate = new Date(date);
+        // se trocou de mês, atualiza label
+        if (state.selectedDate.getMonth() !== state.weekStart.getMonth() &&
+            state.selectedDate.getMonth() !== addDays(state.weekStart, 6).getMonth()) {
+          // dia fora da semana atual — manter
+        }
+        render();
+      });
+
+      strip.appendChild(cell);
+    }
+  }
+
+  function renderDayHeader() {
+    const header = document.getElementById('day-header');
+    const date = state.selectedDate;
+    const jogos = getJogos(date);
+    const isPastOrToday = dayDiffFromToday(date) <= 0;
+    const isToday = sameDay(date, state.today);
+
+    const totalJogos = jogos.length;
+    const encerrados = jogos.filter(j => j.status === 'encerrado').length;
+    const aovivo = jogos.filter(j => j.status === 'ao_vivo').length;
+    const comPalpite = jogos.filter(j => j.pick).length;
+
+    let subtitle;
+    if (totalJogos === 0) {
+      subtitle = 'Sem jogos';
+    } else if (isPastOrToday) {
+      const parts = [`${totalJogos} ${totalJogos === 1 ? 'jogo' : 'jogos'}`];
+      if (encerrados > 0) parts.push(`${encerrados} ${encerrados === 1 ? 'finalizado' : 'finalizados'}`);
+      if (aovivo > 0) parts.push(`${aovivo} ao vivo`);
+      subtitle = parts.join(' · ');
+    } else {
+      subtitle = `${totalJogos} ${totalJogos === 1 ? 'jogo' : 'jogos'} · ${comPalpite} com palpite`;
+    }
+
+    let pillHTML = '';
+    if (totalJogos > 0) {
+      if (isPastOrToday) {
+        const pts = pontosDoDia(date);
+        const label = isToday ? 'Hoje' : 'Pontos';
+        pillHTML = `
+          <div class="pts-pill">
+            <div class="label">${label}</div>
+            <div class="value">+${pts} pts</div>
+          </div>`;
+      } else {
+        const semPalpite = totalJogos - comPalpite;
+        const labelClass = semPalpite > 0 ? '' : 'neutral';
+        pillHTML = `
+          <div class="pts-pill">
+            <div class="label">Próximos</div>
+            <div class="value neutral">${comPalpite}/${totalJogos}</div>
+          </div>`;
+      }
+    }
+
+    const titlePrefix = isToday ? 'Hoje · ' : '';
+    header.innerHTML = `
+      <div class="day-header">
+        <div>
+          <div class="title">${titlePrefix}${DOW_LONG[date.getDay()]} · ${date.getDate()} ${MESES_ABREV[date.getMonth()].toLowerCase()}</div>
+          <div class="subtitle">${subtitle}</div>
+        </div>
+        ${pillHTML}
+      </div>`;
+  }
+
+  function renderDayGames() {
+    const container = document.getElementById('day-games');
+    const jogos = getJogos(state.selectedDate);
+
+    if (jogos.length === 0) {
+      // descobre próximo dia com jogo
+      let nextDate = null, nextDays = 0;
+      for (let i = 1; i <= 14; i++) {
+        const candidate = addDays(state.selectedDate, i);
+        if (getJogos(candidate).length > 0) {
+          nextDate = candidate;
+          nextDays = i;
+          break;
+        }
+      }
+      const nextLabel = nextDate
+        ? `<div class="next">Próximo: ${DOW[nextDate.getDay()].toLowerCase()}, ${nextDate.getDate()} ${MESES_ABREV[nextDate.getMonth()].toLowerCase()}</div>`
+        : '';
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="ti ti-calendar-off"></i>
+          Sem jogos nesse dia
+          ${nextLabel}
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = '<div class="day-games" style="padding: 0;">' +
+      jogos.map(renderGameRow).join('') +
+      '</div>';
+
+    // bind clicks
+    container.querySelectorAll('[data-jogo-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.jogoId;
+        const jogo = jogos.find(j => j.id === id);
+        showToast(`Abrindo tela do jogo: ${jogo.home.nome} × ${jogo.away.nome}`);
+      });
+    });
+  }
+
+  function renderGameRow(jogo) {
+    const cardClass = jogo.status === 'encerrado' ? 'encerrado'
+                    : jogo.status === 'ao_vivo' ? 'ao-vivo'
+                    : (jogo.status === 'agendado' && !jogo.pick) ? 'sem-palpite'
+                    : jogo.status === 'adiado' ? 'adiado' : '';
+
+    let statusPill = '';
+    if (jogo.status === 'encerrado') statusPill = '<span class="status-pill encerrado">Encerrado</span>';
+    else if (jogo.status === 'ao_vivo') statusPill = `<span class="status-pill ao-vivo-pill"><span class="dot"></span>${jogo.minute}' ao vivo</span>`;
+    else if (jogo.status === 'agendado') statusPill = '<span class="status-pill agendado">Agendado</span>';
+    else if (jogo.status === 'adiado') statusPill = '<span class="status-pill adiado">Adiado</span>';
+
+    let topRight = '';
+    if (jogo.status === 'encerrado') {
+      topRight = `<span style="color: #fff; font-size: 11px; font-weight: 500;">+${jogo.pts}</span>`;
+    } else if (jogo.status === 'ao_vivo') {
+      topRight = `<span class="provisional-mini">+${jogo.provisional} prov.</span>`;
+    } else if (jogo.status === 'agendado' && jogo.countdown_minutes) {
+      topRight = `<span class="countdown-mini"><i class="ti ti-clock"></i>${formatCountdown(jogo.countdown_minutes)}</span>`;
+    }
+
+    let middleCenter;
+    if (jogo.score) {
+      middleCenter = `<div class="game-row-score"><span>${jogo.score.home}</span><span class="x">×</span><span>${jogo.score.away}</span></div>`;
+    } else {
+      middleCenter = `<div class="game-row-vs">vs</div>`;
+    }
+
+    let footer = '';
+    if (jogo.status === 'encerrado' && jogo.pick) {
+      const resultLabel = jogo.result === 'cravou' ? 'Cravou'
+                        : jogo.result === 'vencedor' ? 'Vencedor'
+                        : jogo.result === 'saldo' ? 'Saldo'
+                        : 'Zerou';
+      footer = `
+        <div class="game-row-footer">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span>Palpite:</span><span class="pick">${jogo.pick.home} × ${jogo.pick.away}</span>
+          </div>
+          <span class="result-pill ${jogo.result}">${resultLabel}</span>
+        </div>`;
+    } else if (jogo.status === 'ao_vivo' && jogo.pick) {
+      footer = `
+        <div class="game-row-footer">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span>Palpite:</span><span class="pick">${jogo.pick.home} × ${jogo.pick.away}</span>
+          </div>
+          <span>${jogo.provisional_desc}</span>
+        </div>`;
+    } else if (jogo.status === 'agendado' && jogo.pick) {
+      footer = `
+        <div class="game-row-footer">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-circle-check check"></i>
+            <span>Palpite:</span><span class="pick">${jogo.pick.home} × ${jogo.pick.away}</span>
+          </div>
+          <span>Toque para editar</span>
+        </div>`;
+    } else if (jogo.status === 'agendado' && !jogo.pick) {
+      footer = `
+        <div class="game-row-footer">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-alert-circle" style="color: var(--accent-amber);"></i>
+            <span class="alert">Sem palpite</span>
+          </div>
+          <span class="alert">Palpitar →</span>
+        </div>`;
+    } else if (jogo.status === 'adiado') {
+      footer = `
+        <div class="game-row-footer">
+          <span>Jogo remarcado</span>
+          <span>—</span>
+        </div>`;
+    }
+
+    return `
+      <div class="game-row">
+        <div class="time-gutter"><div class="start">${jogo.start}</div><div class="end">${jogo.end}</div></div>
+        <div class="game-row-card ${cardClass}" data-jogo-id="${jogo.id}" role="button" tabindex="0">
+          <div class="game-row-top">
+            <div class="left">
+              ${statusPill}
+              <span class="group">${jogo.group}</span>
+            </div>
+            ${topRight}
+          </div>
+          <div class="game-row-confronto">
+            <div class="game-row-team">
+              <div class="flag-mini"><span class="fi fi-${jogo.home.iso}"></span></div>
+              <span class="name">${jogo.home.nome}</span>
+            </div>
+            ${middleCenter}
+            <div class="game-row-team right">
+              <span class="name">${jogo.away.nome}</span>
+              <div class="flag-mini"><span class="fi fi-${jogo.away.iso}"></span></div>
+            </div>
+          </div>
+          ${footer}
+        </div>
+      </div>`;
+  }
+
+  // ============ TOAST ============
+  let toastTimeout = null;
+  function showToast(message) {
+    const host = document.getElementById('toast-host');
+    host.innerHTML = `<div class="toast"><i class="ti ti-arrow-right"></i>${message}</div>`;
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      host.innerHTML = '';
+    }, 2200);
+  }
+
+  // ============ HANDLERS ============
+  function init() {
+    state.weekStart = startOfWeek(state.today);
+
+    document.getElementById('week-prev').addEventListener('click', () => {
+      state.weekStart = addDays(state.weekStart, -7);
+      state.selectedDate = new Date(state.weekStart);
+      render();
+    });
+    document.getElementById('week-next').addEventListener('click', () => {
+      state.weekStart = addDays(state.weekStart, 7);
+      state.selectedDate = new Date(state.weekStart);
+      render();
+    });
+    document.getElementById('month-label').addEventListener('click', () => {
+      state.selectedDate = new Date(state.today);
+      state.weekStart = startOfWeek(state.today);
+      render();
+      showToast('Voltou pra hoje');
+    });
+
+    // teclas seta
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        state.selectedDate = addDays(state.selectedDate, -1);
+        if (state.selectedDate < state.weekStart) state.weekStart = addDays(state.weekStart, -7);
+        render();
+      } else if (e.key === 'ArrowRight') {
+        state.selectedDate = addDays(state.selectedDate, 1);
+        if (state.selectedDate > addDays(state.weekStart, 6)) state.weekStart = addDays(state.weekStart, 7);
+        render();
+      }
+    });
+
+    render();
+  }
+
+  return { init };
+})();
+
+APP.init();
+</script>
+
+</body>
+</html>

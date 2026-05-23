@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 · Card de jogo · Antes — Spec App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* ============ COMPONENTES DO CARD ============ */
+  .game-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 8px;
+  }
+  .game-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .game-meta-left .bullet { color: var(--text-muted); font-size: 11px; }
+  .game-meta-left .context { color: var(--text-tertiary); font-size: 11px; }
+
+  .countdown-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg-footer);
+    border: 0.5px solid var(--card-border);
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-amber);
+  }
+  .countdown-pill.urgent {
+    background: var(--accent-red-bg);
+    border-color: var(--accent-red-border);
+    color: var(--accent-red-text);
+    animation: pulse-warn 1.8s ease-in-out infinite;
+  }
+  .countdown-pill i { font-size: 11px; }
+
+  .game-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .game-card-urgent { border: 0.5px solid var(--accent-red-border); }
+
+  .game-card-body {
+    padding: 22px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .team-block { display: flex; align-items: center; gap: 12px; }
+  .team-block.right { justify-content: flex-end; }
+  .team-name { color: var(--text-primary); font-size: 15px; font-weight: 500; }
+
+  .center-inputs { display: flex; align-items: center; gap: 8px; }
+  .pick-input {
+    width: 44px;
+    height: 52px;
+    background: var(--card-bg-footer);
+    border: 1px solid #6A6A6A;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .pick-input::placeholder { color: var(--text-muted); }
+  .pick-input:focus { border-color: var(--accent-amber); }
+  .pick-input.filled { border-color: var(--accent-green); }
+  .pick-input.urgent { border-color: var(--accent-red); }
+  .center-inputs .x { color: var(--text-muted); font-size: 14px; }
+
+  .game-card-footer {
+    background: var(--card-bg-footer);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 0.5px solid var(--card-border);
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .footer-left .value { color: var(--text-primary); font-size: 13px; font-weight: 500; }
+  .footer-left i.success { color: var(--accent-green); font-size: 14px; }
+  .footer-left .urgent { color: var(--accent-red-text); }
+
+  .btn {
+    background: transparent;
+    border: 0.5px solid #7A7A7A;
+    color: var(--text-primary);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--accent-amber);
+    border: none;
+    color: #1A1A1A;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-danger {
+    background: var(--accent-red);
+    border: none;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .states-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <a href="index.html" class="back-link">
+    <i class="ti ti-arrow-left"></i> Voltar ao índice
+  </a>
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Feature 02 · Card de jogo</p>
+    <h1 class="doc-title">Estado 1 — Antes do jogo</h1>
+    <p class="doc-lead">Janela aberta para o usuário registrar seu palpite. Tem 3 sub-estados conforme situação: sem palpite com tempo confortável, palpite salvo, sem palpite com janela quase fechando.</p>
+  </header>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Anatomia base</h2>
+    <p>Estrutura comum a todos os estados do card:</p>
+    <ul>
+      <li><strong>Metadata acima</strong> — data, hora, contexto curto + countdown à direita</li>
+      <li><strong>Header do card</strong> (<code>#4A4A4A</code>) — time + área central + time</li>
+      <li><strong>Footer do card</strong> (<code>#3D3D3D</code>) — info do palpite + CTA</li>
+    </ul>
+    <p>Grid central: <code>1fr auto 1fr</code> — colunas dos times flexíveis, área central auto-dimensionada.</p>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Variações</h2>
+
+    <div class="states-grid">
+
+      <div class="mockup-stage">
+        <div class="mockup-label">
+          <span class="mockup-label-tag">1A</span>
+          <span class="mockup-label-title">Sem palpite — janela confortável</span>
+        </div>
+        <div class="game-meta">
+          <div class="game-meta-left">
+            <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+            <span>Hoje · 20:00</span>
+            <span class="bullet">·</span>
+            <span class="context">Grupo G · 2ª rodada</span>
+          </div>
+          <div class="countdown-pill">
+            <i class="ti ti-clock"></i>
+            <span>Fecha em 2h 14min</span>
+          </div>
+        </div>
+        <div class="game-card">
+          <div class="game-card-body">
+            <div class="team-block right">
+              <div class="team-name">Brasil</div>
+              <div class="flag"><span class="fi fi-br"></span></div>
+            </div>
+            <div class="center-inputs">
+              <input type="text" class="pick-input" maxlength="2" placeholder="—" inputmode="numeric">
+              <span class="x">×</span>
+              <input type="text" class="pick-input" maxlength="2" placeholder="—" inputmode="numeric">
+            </div>
+            <div class="team-block">
+              <div class="flag"><span class="fi fi-fr"></span></div>
+              <div class="team-name">França</div>
+            </div>
+          </div>
+          <div class="game-card-footer">
+            <div class="footer-left"><span>Toque nos campos para palpitar</span></div>
+            <button class="btn-primary">Salvar palpite</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup-stage">
+        <div class="mockup-label">
+          <span class="mockup-label-tag">1B</span>
+          <span class="mockup-label-title">Palpite salvo</span>
+        </div>
+        <div class="game-meta">
+          <div class="game-meta-left">
+            <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+            <span>Hoje · 20:00</span>
+            <span class="bullet">·</span>
+            <span class="context">Grupo G · 2ª rodada</span>
+          </div>
+          <div class="countdown-pill">
+            <i class="ti ti-clock"></i>
+            <span>Fecha em 2h 14min</span>
+          </div>
+        </div>
+        <div class="game-card">
+          <div class="game-card-body">
+            <div class="team-block right">
+              <div class="team-name">Brasil</div>
+              <div class="flag"><span class="fi fi-br"></span></div>
+            </div>
+            <div class="center-inputs">
+              <div class="pick-input filled" style="display: flex; align-items: center; justify-content: center;">2</div>
+              <span class="x">×</span>
+              <div class="pick-input filled" style="display: flex; align-items: center; justify-content: center;">1</div>
+            </div>
+            <div class="team-block">
+              <div class="flag"><span class="fi fi-fr"></span></div>
+              <div class="team-name">França</div>
+            </div>
+          </div>
+          <div class="game-card-footer">
+            <div class="footer-left">
+              <i class="ti ti-circle-check success"></i>
+              <span>Palpite salvo</span>
+            </div>
+            <button class="btn">Editar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup-stage">
+        <div class="mockup-label">
+          <span class="mockup-label-tag">1C</span>
+          <span class="mockup-label-title">Janela quase fechando, sem palpite</span>
+        </div>
+        <div class="game-meta">
+          <div class="game-meta-left">
+            <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+            <span>Hoje · 20:00</span>
+            <span class="bullet">·</span>
+            <span class="context">Grupo G · 2ª rodada</span>
+          </div>
+          <div class="countdown-pill urgent">
+            <i class="ti ti-alert-triangle"></i>
+            <span>Fecha em 4min 32s</span>
+          </div>
+        </div>
+        <div class="game-card game-card-urgent">
+          <div class="game-card-body">
+            <div class="team-block right">
+              <div class="team-name">Brasil</div>
+              <div class="flag"><span class="fi fi-br"></span></div>
+            </div>
+            <div class="center-inputs">
+              <input type="text" class="pick-input urgent" maxlength="2" placeholder="—" inputmode="numeric">
+              <span class="x">×</span>
+              <input type="text" class="pick-input urgent" maxlength="2" placeholder="—" inputmode="numeric">
+            </div>
+            <div class="team-block">
+              <div class="flag"><span class="fi fi-fr"></span></div>
+              <div class="team-name">França</div>
+            </div>
+          </div>
+          <div class="game-card-footer">
+            <div class="footer-left">
+              <span class="urgent">Você ainda não palpitou</span>
+            </div>
+            <button class="btn-danger">Palpitar agora</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Countdown — 4 níveis</h2>
+    <table>
+      <thead><tr><th>Tempo restante</th><th>Cor</th><th>Ícone</th><th>Animação</th><th>Formato</th></tr></thead>
+      <tbody>
+        <tr><td>&gt; 1h</td><td>Âmbar</td><td><code>ti-clock</code></td><td>nenhuma</td><td>Fecha em 2h 14min</td></tr>
+        <tr><td>15min – 1h</td><td>Âmbar</td><td><code>ti-clock</code></td><td>nenhuma</td><td>Fecha em 47min</td></tr>
+        <tr><td>1min – 15min</td><td>Vermelho</td><td><code>ti-alert-triangle</code></td><td>pulse 1.8s</td><td>Fecha em 4min 32s</td></tr>
+        <tr><td>&lt; 1min</td><td>Vermelho</td><td><code>ti-alert-triangle</code></td><td>pulse 0.9s</td><td>Fecha em 32s</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="section-number">04</p>
+    <h2>Estados de borda do input</h2>
+    <ul>
+      <li><strong>Vazio:</strong> borda neutra <code>#6A6A6A</code>, placeholder <code>—</code></li>
+      <li><strong>Focado:</strong> borda âmbar <code>#FFC107</code></li>
+      <li><strong>Preenchido / salvo:</strong> borda verde <code>#66BB6A</code></li>
+      <li><strong>Janela urgente vazia:</strong> borda vermelha <code>#EF5350</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">05</p>
+    <h2>Comportamento dos inputs</h2>
+    <ul>
+      <li><code>maxlength="2"</code>, <code>inputmode="numeric"</code> pra abrir teclado numérico no mobile</li>
+      <li>Auto-focus no segundo input quando o primeiro recebe 1 dígito</li>
+      <li>Aceita apenas dígitos 0–9; rejeita outros caracteres silenciosamente</li>
+      <li>Empate é válido (2×2). Placares absurdos (15×12) podem mostrar soft-warning mas não bloquear</li>
+      <li>Salvar: debounce de 800ms após última digitação OU clique explícito no botão. Toast leve de confirmação no autosave</li>
+      <li>Quando <code>agora &gt;= horário_jogo - margem</code>: inputs viram readonly e card transiciona pro Estado 2</li>
+    </ul>
+
+    <div class="callout">
+      <p class="callout-title">Decisão de UX</p>
+      <p>Em mobile estreito ou nomes longos, considerar abrir uma sheet/modal de palpite ao tocar nos inputs em vez de digitar inline. Avaliar com usuários reais; começar inline e ver se machuca.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">06</p>
+    <h2>Footer adaptativo</h2>
+    <ul>
+      <li><strong>Vazio + tempo confortável:</strong> texto neutro "Toque nos campos para palpitar" + CTA âmbar "Salvar palpite"</li>
+      <li><strong>Preenchido + salvo:</strong> check verde + "Palpite salvo" + botão outline "Editar"</li>
+      <li><strong>Vazio + janela quase fechando:</strong> texto vermelho "Você ainda não palpitou" + CTA vermelho "Palpitar agora", card com borda externa vermelha</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">07</p>
+    <h2>Pseudo-código de validação</h2>
+    <pre><code>function validatePick(homeStr, awayStr) {
+  // só dígitos
+  if (!/^\d{0,2}$/.test(homeStr) || !/^\d{0,2}$/.test(awayStr)) return false;
+  // ambos preenchidos
+  if (homeStr === '' || awayStr === '') return false;
+  // dentro de range razoável (warn, não block)
+  const h = parseInt(homeStr), a = parseInt(awayStr);
+  if (h > 10 || a > 10) console.warn('Placar alto');
+  return { home: h, away: a };
+}</code></pre>
+  </section>
+
+</div>
+
+</body>
+</html>

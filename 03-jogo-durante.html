@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 · Card de jogo · Ao vivo — Spec App de Bolão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .game-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 8px;
+  }
+  .game-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .game-meta-left .bullet { color: var(--text-muted); font-size: 11px; }
+  .game-meta-left .context { color: var(--text-tertiary); font-size: 11px; }
+
+  .game-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .game-card-body {
+    padding: 22px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .team-block { display: flex; align-items: center; gap: 12px; }
+  .team-block.right { justify-content: flex-end; }
+  .team-name { color: var(--text-primary); font-size: 15px; font-weight: 500; }
+
+  .center-score { text-align: center; }
+  .center-score .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .center-score .num {
+    color: var(--text-primary);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .center-score .x { color: var(--text-tertiary); font-size: 14px; }
+  .center-score .status {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #C62828;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+  .live-badge .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    display: inline-block;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  .live-badge .label {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .live-footer {
+    background: var(--card-bg-footer);
+    padding: 12px 20px;
+    border-top: 0.5px solid var(--card-border);
+  }
+  .live-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .live-footer .label-muted { color: var(--text-secondary); font-size: 12px; }
+  .live-footer .value { color: var(--text-primary); font-size: 13px; font-weight: 500; }
+
+  .provisional-pill {
+    background: var(--accent-green-deep);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 10px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--card-inner);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar > div {
+    height: 100%;
+    border-radius: 2px;
+  }
+  .progress-bar > div.green { background: var(--accent-green); }
+  .progress-bar > div.blue { background: var(--accent-blue); }
+  .progress-bar > div.amber { background: #FFA726; }
+
+  .progress-desc {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <a href="index.html" class="back-link">
+    <i class="ti ti-arrow-left"></i> Voltar ao índice
+  </a>
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Feature 03 · Card de jogo</p>
+    <h1 class="doc-title">Estado 2 — Durante o jogo</h1>
+    <p class="doc-lead">Jogo em andamento. Placar ao vivo no centro, badge "AO VIVO" pulsando com minuto da partida, e footer enriquecido mostrando o palpite do usuário + pontuação provisória se o jogo acabasse naquele instante.</p>
+  </header>
+
+  <section>
+    <p class="section-number">01</p>
+    <h2>Mockup</h2>
+
+    <div class="mockup-stage">
+      <div class="mockup-label">
+        <span class="mockup-label-tag">2</span>
+        <span class="mockup-label-title">Ao vivo</span>
+      </div>
+      <div class="game-meta">
+        <div class="game-meta-left">
+          <i class="ti ti-calendar-event" style="color: #888; font-size: 13px;"></i>
+          <span>Hoje · 20:00</span>
+          <span class="bullet">·</span>
+          <span class="context">Grupo G · 2ª rodada</span>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-card-body">
+          <div class="team-block right">
+            <div class="team-name">Brasil</div>
+            <div class="flag"><span class="fi fi-br"></span></div>
+          </div>
+          <div class="center-score">
+            <div class="row">
+              <span class="num">2</span>
+              <span class="x">×</span>
+              <span class="num">0</span>
+            </div>
+            <div class="live-badge">
+              <span class="dot"></span>
+              <span class="label">67' AO VIVO</span>
+            </div>
+          </div>
+          <div class="team-block">
+            <div class="flag"><span class="fi fi-fr"></span></div>
+            <div class="team-name">França</div>
+          </div>
+        </div>
+        <div class="live-footer">
+          <div class="live-footer-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="label-muted">Seu palpite:</span>
+              <span class="value">2 × 1</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="color: var(--text-secondary); font-size: 11px;">Se acabasse agora:</span>
+              <span class="provisional-pill">+5 pts</span>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="green" style="width: 62%;"></div></div>
+          <div class="progress-desc">Acertou vencedor + saldo parcial</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">02</p>
+    <h2>Elementos exclusivos</h2>
+    <ul>
+      <li><strong>Placar grande</strong> (28px) substitui o horário no centro</li>
+      <li><strong>Badge AO VIVO</strong> com dot pulsante, mostra o minuto atual da partida (<code>67'</code>)</li>
+      <li><strong>Pill de pontuação provisória</strong> em verde — atualiza em tempo real conforme o placar muda</li>
+      <li><strong>Barra de progresso fina</strong> indica que % do potencial máximo (10pts) o usuário está garantindo se o jogo acabar agora</li>
+      <li><strong>Descrição textual</strong> embaixo da barra explica em uma frase ("Acertou vencedor + saldo parcial")</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="section-number">03</p>
+    <h2>Atualizações em tempo real</h2>
+    <ul>
+      <li>WebSocket ou Server-Sent Events para placar live (preferível a polling)</li>
+      <li>Polling de fallback a cada 30s caso WebSocket caia</li>
+      <li>Quando placar muda, animação sutil de fade no número novo (200ms)</li>
+      <li>Pontuação provisória recalculada client-side a partir do placar live + palpite do usuário</li>
+    </ul>
+
+    <div class="callout">
+      <p class="callout-title">Regra antifraude</p>
+      <p>Neste estado o card é tappable mas <strong>não</strong> expande a lista de palpites ainda — palpites alheios só são revelados depois que o jogo encerra. Mantém suspense e evita influência mútua.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-number">04</p>
+    <h2>Cores da barra de progresso</h2>
+    <p>A barra usa a cor da família do tipo de acerto que o usuário tem GARANTIDO caso o jogo acabe naquele exato momento.</p>
+    <table>
+      <thead><tr><th>Estado provisório</th><th>Cor</th><th>% da barra</th></tr></thead>
+      <tbody>
+        <tr><td>Cravando placar exato</td><td>Verde</td><td>100%</td></tr>
+        <tr><td>Acertando vencedor/empate</td><td>Azul</td><td>50%</td></tr>
+        <tr><td>Acertando só saldo</td><td>Âmbar</td><td>30%</td></tr>
+        <tr><td>Errando tudo</td><td>Vazia</td><td>0%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <p class="section-number">05</p>
+    <h2>Estados de placar</h2>
+
+    <h3>Placar 0×0</h3>
+    <p>Mostrar normalmente. Badge ao vivo segue ativo.</p>
+
+    <h3>Gol acabou de sair</h3>
+    <p>O número novo aparece com micro-animação: fade-in + scale leve de 0.9 → 1.0 em 250ms. Não usar animações chamativas pra não distrair durante o jogo.</p>
+
+    <h3>Pontuação provisória mudou</h3>
+    <p>Pill verde faz fade rápido (150ms) e atualiza o valor. Se a categoria mudou (ex: estava "vencedor" e virou "cravou"), a cor da barra também transiciona.</p>
+
+    <h3>Intervalo / fim de tempo regulamentar</h3>
+    <p>Badge muda de "AO VIVO" pra "INTERVALO" ou "PRORROGAÇÃO" mantendo o vermelho. Pontuação provisória continua sendo calculada.</p>
+  </section>
+
+  <section>
+    <p class="section-number">06</p>
+    <h2>Cálculo da pontuação provisória (client-side)</h2>
+    <pre><code>function pontuacaoProvisoria(palpite, placarAtual) {
+  // Usa a mesma função de avaliarPalpite mas trata
+  // o placar atual como se fosse o resultado final.
+  return avaliarPalpite(palpite, placarAtual);
+}
+
+// Exemplo:
+// palpite: 2 × 1, placar atual: 2 × 0
+// Math.sign(2-1) === Math.sign(2-0) → vencedor (+5pts)
+
+// Quando React, recalcular dentro de useEffect/useMemo
+// listening ao stream do WebSocket:
+useEffect(() => {
+  const { categoria, pontos } = pontuacaoProvisoria(meuPalpite, placarLive);
+  setProvisional({ categoria, pontos });
+}, [placarLive]);</code></pre>
+  </section>
+
+  <section>
+    <p class="section-number">07</p>
+    <h2>Tratamento de latência</h2>
+    <ul>
+      <li>Se passou mais de 60s sem update do WebSocket, mostrar indicador sutil "Atualizado há Xs" ao lado do minuto</li>
+      <li>Se conexão cair, badge muda de vermelho pra cinza com "Reconectando..."</li>
+      <li>Cache da última versão recebida no localStorage pra retomar rápido</li>
+    </ul>
+  </section>
+
+</div>
+
+</body>
+</html>
